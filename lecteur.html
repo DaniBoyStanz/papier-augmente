@@ -1,0 +1,181 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Papier augmenté V0.2.2</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #20242a;
+      color: white;
+      font: 16px system-ui;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    #panel {
+      position: fixed;
+      z-index: 5;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    button {
+      padding: 15px 25px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 16px;
+      pointer-events: auto;
+    }
+  </style>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+
+<body>
+
+<div id="stage"></div>
+
+<div id="panel">
+  <h2 id="title">Papier augmenté</h2>
+  <p id="status">Chargement...</p>
+  <button id="start" disabled>Activer la caméra</button>
+</div>
+
+<script type="module">
+
+import * as THREE from 'three';
+
+import { MindARThree } from
+'https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js';
+
+const $ = id => document.getElementById(id);
+const status = $('status');
+
+let active = false;
+let idx = 0;
+let elapsed = 0;
+let last = 0;
+
+// Chargement identique à la V0.1
+
+const durations = await fetch('durations.json')
+  .then(r => r.json());
+
+const images = await Promise.all(
+  durations.map((_, i) => new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = rej;
+    im.src = `frame${i}.png`;
+  }))
+);
+
+status.textContent = 'Découvrez l’illustration augmentée';
+$('start').disabled = false;
+
+// Activation de la réalité augmentée
+
+$('start').onclick = async () => {
+  try {
+    $('start').disabled = true;
+    status.textContent = 'Activation de la caméra...';
+
+    const ar = new MindARThree({
+      container: $('stage'),
+      imageTargetSrc: 'reference.mind',
+      maxTrack: 1
+    });
+
+    const { renderer, scene, camera } = ar;
+    const anchor = ar.addAnchor(0);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 227;
+    canvas.height = 277;
+
+    const ctx = canvas.getContext('2d');
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(.18, .18 * 277 / 227),
+      new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        depthWrite: false
+      })
+    );
+
+    mesh.position.set(-.08, -.095, .001);
+    anchor.group.add(mesh);
+
+    function draw() {
+      ctx.clearRect(0, 0, 227, 277);
+      ctx.drawImage(images[idx], 0, 0);
+      tex.needsUpdate = true;
+    }
+
+    draw();
+
+    anchor.onTargetFound = () => {
+      active = true;
+      last = 0;
+      $('panel').hidden = true;
+    };
+
+    anchor.onTargetLost = () => {
+      active = false;
+      last = 0;
+      $('panel').hidden = false;
+      status.textContent = 'Visez l’illustration';
+    };
+
+    await ar.start();
+
+    $('title').hidden = true;
+    $('start').hidden = true;
+    status.textContent = 'Visez l’illustration';
+
+    renderer.setAnimationLoop(t => {
+      if (active) {
+        if (last) elapsed += Math.min(t - last, 250);
+        last = t;
+
+        while (elapsed >= durations[idx]) {
+          elapsed -= durations[idx];
+          idx = (idx + 1) % images.length;
+          draw();
+        }
+      }
+
+      renderer.render(scene, camera);
+    });
+
+  } catch (e) {
+    $('panel').hidden = false;
+    status.textContent = 'Erreur : ' + e.message;
+    $('start').disabled = false;
+  }
+};
+
+</script>
+</body>
+</html>
