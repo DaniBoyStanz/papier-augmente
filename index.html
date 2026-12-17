@@ -1,4 +1,13 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Papier augmenté V0.1</title><style>body{margin:0;background:#20242a;color:white;font:16px system-ui}#stage{position:fixed;inset:0;overflow:hidden}#panel{position:fixed;z-index:5;top:12px;left:12px;right:12px;background:#20242aee;padding:16px;border-radius:12px}button{padding:12px;margin:5px;border:0;border-radius:6px}a{color:#aee}#preview{width:100%;max-width:480px;position:relative}#preview img:first-child{width:100%;display:block}#sprite{position:absolute;width:18%;left:33%;top:48%}</style><div id="stage"></div><div id="panel"><b>Papier augmenté — V0.1</b><p id="status">Préparez votre image imprimée. Compilez la référence une fois, puis démarrez la caméra.</p><div id="preview"><img src="reference.jpg"><img id="sprite" src="frame0.png"></div><button id="compile">Compiler la référence</button><button id="start" disabled>Démarrer la caméra</button><button id="stop" hidden>Arrêter</button><a href="reference.jpg" target="_blank">Image à imprimer</a></div><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script><script type="module">
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Papier augmenté V0.1</title><style>body{margin:0;background:#20242a;color:white;font:16px system-ui}#stage{position:fixed;inset:0;overflow:hidden}#panel{position:fixed;z-index:5;top:12px;left:12px;right:12px;background:#20242aee;padding:16px;border-radius:12px}button{padding:12px;margin:5px;border:0;border-radius:6px}a{color:#aee}#preview{width:100%;max-width:480px;position:relative}#preview img:first-child{width:100%;display:block}#sprite{position:absolute;width:18%;left:33%;top:48%}</style><div id="stage"></div><div id="panel"><b>Papier augmenté — V0.1</b><p id="status">Préparez votre image imprimée. Compilez la référence une fois, puis démarrez la caméra.</p><div id="preview"><img src="reference.jpg"><img id="sprite" src="frame0.png"></div><button id="compile">Compiler la référence</button><button id="start" disabled>Démarrer la caméra</button><button id="stop" hidden>Arrêter</button><a href="reference.jpg" target="_blank">Image à imprimer</a></div>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {MindARThree} from 'https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js';
 import {Compiler} from 'https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js';
